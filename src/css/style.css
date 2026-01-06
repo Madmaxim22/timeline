@@ -1,0 +1,186 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f5f5f5;
+}
+
+.container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+h1 {
+  color: #333;
+  font-size: 2.5em;
+}
+
+.input-section {
+  margin-bottom: 30px;
+}
+
+#post-input {
+  width: 100%;
+  padding: 15px;
+  font-size: 16px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  resize: vertical;
+  min-height: 100px;
+  margin-bottom: 10px;
+}
+
+#post-submit {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  font-size: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+#post-submit:hover {
+  background-color: #0056b3;
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column-reverse; /* Новые посты сверху */
+}
+
+.post {
+  background-color: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 15px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.post-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+}
+
+.post-type {
+  font-size: 1.2em;
+}
+
+.post-time {
+  color: #666;
+  font-size: 0.9em;
+}
+
+.post-content {
+  margin-bottom: 10px;
+}
+
+.post-content audio,
+.post-content video {
+ width: 100%;
+}
+
+.post-location {
+  color: #888;
+  font-size: 0.9em;
+  font-style: italic;
+}
+
+/* Стили для аудио и видео элементов */
+audio, video {
+  margin-top: 10px;
+}
+
+/* Стили для модального окна ввода координат */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-content {
+  background-color: white;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+  width: 90%;
+  max-width: 500px;
+  position: relative;
+}
+
+.modal-content p {
+  margin: 10px 0;
+  line-height: 1.5;
+  color: #333;
+}
+
+.close-btn {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  font-size: 28px;
+ font-weight: bold;
+  color: #aaa;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.close-btn:hover {
+  color: #333;
+}
+
+#coordinates-input {
+  width: 100%;
+  padding: 12px;
+  font-size: 16px;
+ border: 1px solid #ddd;
+  border-radius: 8px;
+  margin-bottom: 10px;
+ box-sizing: border-box;
+}
+
+.error-message {
+  color: #d9534f;
+  font-size: 0.9em;
+  margin: 10px 0;
+  display: none;
+}
+
+#coordinates-submit {
+  background-color: #28a745;
+  color: white;
+ border: none;
+  padding: 12px 24px;
+  font-size: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  margin-top: 10px;
+}
+
+#coordinates-submit:hover {
+  background-color: #218838;
+}

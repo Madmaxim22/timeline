@@ -1,11 +1,50 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
+  <title>Timeline</title>
 </head>
 <body>
+  <div class="container">
+    <header>
+      <h1>Timeline</h1>
+    </header>
+    
+    <main>
+      <div class="input-section">
+        <textarea 
+          id="post-input" 
+          placeholder="Введите ваш текст здесь..."
+          rows="3"
+        ></textarea>
+        <button id="post-submit">Добавить пост</button>
+      </div>
+      
+      <div id="timeline" class="timeline">
+        <!-- Посты будут отображаться здесь -->
+      </div>
+    </main>
+  </div>
   
+  <!-- Модальное окно для ввода координат -->
+  <div id="coordinates-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn">&times;</span>
+      <p>Что то пошло не так ...</p>
+      <p>К сожалению, нам не удалось определить ваше местоположение, 
+        пожалуйста, дайте разрешение на использоование геолокации, 
+        либо введите координаты вручную.</p>
+      <p>Формат: широта, долгота (например: 55.7558, 37.6173)</p>
+      <input
+        type="text"
+        id="coordinates-input"
+        placeholder="широта, долгота"
+        autocomplete="off"
+      >
+      <div id="coordinates-error" class="error-message"></div>
+      <button id="coordinates-submit">Подтвердить</button>
+    </div>
+  </div>
 </body>
 </html>
