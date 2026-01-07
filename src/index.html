@@ -13,12 +13,25 @@
     
     <main>
       <div class="input-section">
-        <textarea 
-          id="post-input" 
-          placeholder="Введите ваш текст здесь..."
-          rows="3"
-        ></textarea>
-        <button id="post-submit">Добавить пост</button>
+        <div class="input-controls">
+          <textarea
+            id="post-input"
+            placeholder="Введите ваш текст здесь..."
+            rows="3"
+          ></textarea>
+          <div class="input-controls-bottom">
+            <button id="post-submit" style="display: block;">Добавить пост</button>
+            <div class="input-icons">
+              <span id="mic-icon" class="icon mic-icon">🎤</span>
+              <span id="camera-icon" class="icon camera-icon">📷</span>
+            </div>
+          </div>
+        </div>
+        <div class="recording-controls" style="display: none;">
+          <button id="cancel-recording" class="round-btn cancel-btn">❌</button>
+          <span id="recording-timer" class="timer">00:00</span>
+          <button id="confirm-recording" class="round-btn confirm-btn">✓</button>
+        </div>
       </div>
       
       <div id="timeline" class="timeline">
