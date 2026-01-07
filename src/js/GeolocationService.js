@@ -9,8 +9,8 @@ export class GeolocationService {
   static getCurrentPosition() {
     return new Promise((resolve, reject) => {
       if (!navigator.geolocation) {
-        console.log(new Error('Geolocation is not supported by this browser'));
-        return;
+        reject(new Error('Геолокация не поддерживается в вашем браузере'));
+        return ;
       }
 
       navigator.geolocation.getCurrentPosition(
@@ -21,7 +21,7 @@ export class GeolocationService {
           });
         },
         (error) => {
-          reject(new Error(`Geolocation error: ${error.message}`));
+          reject(new Error(`Ошибка при работе с геолокацией: ${error.message}`));
         },
         {
           enableHighAccuracy: true,

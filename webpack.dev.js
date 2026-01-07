@@ -13,7 +13,7 @@ export default {
     assetModuleFilename: 'assets/[hash][ext][query]',
     clean: true,
   },
-  plugins: [ new HtmlWebpackPlugin({ template: path.resolve(__dirname, 'src', 'index.html') }), ],
+  plugins: [ new HtmlWebpackPlugin({ template: path.resolve(__dirname, 'src', 'index.html'), }), ],
   module: {
     rules: [
       {
@@ -48,5 +48,8 @@ export default {
   devServer: {
     port: 5000,
     open: true,
+    host: '0.0.0.0',
+    allowedHosts: 'all',
+    server: 'https',
   },
 };

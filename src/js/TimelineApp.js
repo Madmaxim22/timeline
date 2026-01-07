@@ -1,10 +1,12 @@
 import { PostManager } from './PostManager.js';
-import { BoardView } from './BoardView.js';
+import { PostView } from './PostView.js';
 import { GeolocationService } from './GeolocationService.js';
 import { ModalManager } from './ModalManager.js';
-import { AudioRecorder } from './AudioRecorder.js';
+import { AudioRecorder } from './media/AudioRecorder.js';
+import { VideoRecorder } from './media/VideoRecorder.js';
 import { RecordingTimer } from './RecordingTimer.js';
 import { ToastNotificationsManager } from './ToastNotificationsManager.js';
+import { DOMManager } from './DOMManager.js';
 
 /**
  * Основной класс приложения Timeline
@@ -15,18 +17,12 @@ export class TimelineApp {
    */
   constructor() {
     this.postManager = new PostManager();
-    this.boardView = new BoardView();
+    this.postView = new PostView();
     this.modalManager = new ModalManager();
     this.audioRecorder = new AudioRecorder();
+    this.videoRecorder = new VideoRecorder();
     this.recordingTimerInstance = new RecordingTimer();
-
-    this.input = document.getElementById('post-input');
-    this.submitButton = document.getElementById('post-submit');
-    this.micIcon = document.getElementById('mic-icon');
-    this.cameraIcon = document.getElementById('camera-icon');
-    this.recordingControls = document.querySelector('.recording-controls');
-    this.confirmRecordingBtn = document.getElementById('confirm-recording');
-    this.cancelRecordingBtn = document.getElementById('cancel-recording');
+    this.domManager = new DOMManager();
 
     this.init();
   }
@@ -35,33 +31,40 @@ export class TimelineApp {
    * Инициализирует приложение
    */
   init() {
-    this.submitButton.addEventListener('click', () => this.handlePostSubmit());
-    this.input.addEventListener('keypress', (e) => {
+    const {
+      input,
+      submitButton,
+      micIcon,
+      cameraIcon,
+      confirmRecordingBtn,
+      cancelRecordingBtn,
+    } = this.domManager.getInputControls();
+
+    submitButton.addEventListener('click', () => this.handlePostSubmit());
+    input.addEventListener('keypress', (e) => {
       if (e.key === 'Enter') {
         this.handlePostSubmit();
       }
     });
 
     // Добавляем обработчики для аудиозаписи
-    if (this.micIcon) {
-      this.micIcon.addEventListener('click', () => this.startAudioRecording());
+    if (micIcon) {
+      micIcon.addEventListener('click', () => this.startAudioRecording());
     }
 
     // Добавляем обработчики для видеозаписи
-    if (this.cameraIcon) {
-      this.cameraIcon.addEventListener('click', () =>
-        this.startVideoRecording()
-      );
+    if (cameraIcon) {
+      cameraIcon.addEventListener('click', () => this.startVideoRecording());
     }
 
-    if (this.confirmRecordingBtn) {
-      this.confirmRecordingBtn.addEventListener('click', () =>
+    if (confirmRecordingBtn) {
+      confirmRecordingBtn.addEventListener('click', () =>
         this.stopAudioRecording()
       );
     }
 
-    if (this.cancelRecordingBtn) {
-      this.cancelRecordingBtn.addEventListener('click', () =>
+    if (cancelRecordingBtn) {
+      cancelRecordingBtn.addEventListener('click', () =>
         this.cancelAudioRecording()
       );
     }
@@ -76,12 +79,11 @@ export class TimelineApp {
       await this.audioRecorder.startRecording();
 
       // Показываем элементы управления записью
-      this.showRecordingControls();
+      this.domManager.showRecordingControls();
 
       // Запускаем таймер
       this.recordingTimerInstance.start();
     } catch (error) {
-      console.error('Ошибка при доступе к микрофону:', error);
       ToastNotificationsManager.showToastNotifications(error.message, 'error');
     }
   }
@@ -91,46 +93,75 @@ export class TimelineApp {
    */
   async startVideoRecording() {
     try {
-      // Запрашиваем доступ к камере
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      // Начинаем запись
+      await this.videoRecorder.startRecording();
 
-      // Останавливаем все треки, так как мы только проверяем доступ
-      stream.getTracks().forEach((track) => track.stop());
+      // Показываем элементы управления записью
+      this.domManager.showRecordingControls();
 
-      ToastNotificationsManager.showToastNotifications(
-        'Функция видеозаписи в разработке',
-        'info'
-      );
+      // Запускаем таймер
+      this.recordingTimerInstance.start();
+
+      // Показываем превью видео
+      this.showVideoPreview();
     } catch (error) {
-      console.error('Ошибка при доступе к камере:', error);
-      ToastNotificationsManager.showToastNotifications(
-        'Не удалось получить доступ к камере. Пожалуйста, разрешите доступ к камере в настройках браузера.',
-        'error'
-      );
+      ToastNotificationsManager.showToastNotifications(error.message, 'error');
     }
   }
 
   /**
-   * Останавливает запись аудио
+   * Останавливает запись аудио или видео
    */
   async stopAudioRecording() {
     try {
-      // Останавливаем запись и получаем аудио данные
-      const audioBlob = await this.audioRecorder.stopRecording();
+      let recordingResult = null;
+
+      // Проверяем, какая запись активна - аудио или видео
+      if (this.audioRecorder.isCurrentlyRecording()) {
+        // Останавливаем аудиозапись и получаем данные
+        const audioBlob = await this.audioRecorder.stopRecording();
+        recordingResult = {
+          type: 'audio',
+          data: audioBlob,
+          processor: this.processAudioRecording.bind(this),
+        };
+      } else if (this.videoRecorder.isCurrentlyRecording()) {
+        // Останавливаем видеозапись и получаем данные
+        const videoBlob = await this.videoRecorder.stopRecording();
+        recordingResult = {
+          type: 'video',
+          data: videoBlob,
+          processor: this.processVideoRecording.bind(this),
+        };
+      } else {
+        // Нет активной записи
+        ToastNotificationsManager.showToastNotifications(
+          'Нет активной записи для остановки',
+          'warning'
+        );
+        return;
+      }
+
+      // Обрабатываем записанные данные
+      if (recordingResult) {
+        await recordingResult.processor(recordingResult.data);
+      }
 
       // Останавливаем таймер
       this.recordingTimerInstance.stop();
 
       // Скрываем элементы управления записью
-      this.hideRecordingControls();
+      this.domManager.hideRecordingControls();
 
       // Возвращаем иконки
       this.showInputIcons();
-
-      // Обрабатываем аудио данные
-      await this.processAudioRecording(audioBlob);
     } catch (error) {
-      console.error('Ошибка при остановке записи:', error);
+      // Останавливаем таймер и восстанавливаем UI при ошибке
+      this.recordingTimerInstance.stop();
+      this.domManager.hideRecordingControls();
+      this.showInputIcons();
+
+      ToastNotificationsManager.showToastNotifications(error.message, 'error');
     }
   }
 
@@ -138,17 +169,52 @@ export class TimelineApp {
    * Отменяет запись аудио
    */
   cancelAudioRecording() {
-    // Отменяем запись
-    this.audioRecorder.cancelRecording();
+    // Проверяем, какая запись активна - аудио или видео
+    if (this.audioRecorder.isCurrentlyRecording()) {
+      // Отменяем аудиозапись
+      this.audioRecorder.cancelRecording();
+    } else if (this.videoRecorder.isCurrentlyRecording()) {
+      // Отменяем видеозапись
+      this.videoRecorder.cancelRecording();
+    }
 
     // Останавливаем таймер
     this.recordingTimerInstance.stop();
 
     // Скрываем элементы управления записью
-    this.hideRecordingControls();
+    this.domManager.hideRecordingControls();
 
     // Возвращаем иконки
     this.showInputIcons();
+  }
+
+  /**
+   * Обрабатывает отправку нового поста
+   */
+  async handlePostSubmit() {
+    const { input } = this.domManager.getInputControls();
+    const content = this.domManager.getInputValue(input).trim();
+    if (!content) return;
+
+    try {
+      // Получаем координаты пользователя
+      const coordinates = await this.getUserCoordinates();
+
+      // Добавляем текстовый пост
+      this.postManager.addTextPost(
+        content,
+        coordinates.latitude,
+        coordinates.longitude
+      );
+
+      // Очищаем поле ввода
+      this.domManager.setInputValue(input, '');
+
+      // Обновляем отображение
+      this.renderPosts();
+    } catch (error) {
+      ToastNotificationsManager.showToastNotifications(error.message, 'error');
+    }
   }
 
   /**
@@ -160,14 +226,8 @@ export class TimelineApp {
       // Создаем URL для аудио
       const audioUrl = URL.createObjectURL(audioBlob);
 
-      // Пытаемся получить геолокацию пользователя
-      let coordinates;
-      try {
-        coordinates = await GeolocationService.getCurrentPosition();
-      } catch (error) {
-        // Если не удалось получить геолокацию, запрашиваем ввод вручную
-        coordinates = await this.requestManualCoordinates();
-      }
+      // Получаем координаты пользователя
+      const coordinates = await this.getUserCoordinates();
 
       // Добавляем аудио пост
       this.postManager.addAudioPost(
@@ -179,51 +239,53 @@ export class TimelineApp {
       // Обновляем отображение
       this.renderPosts();
     } catch (error) {
-      console.error('Ошибка при обработке аудиозаписи:', error);
+      ToastNotificationsManager.showToastNotifications(error.message, 'error');
     }
   }
 
   /**
-   * Показывает элементы управления записью
+   * Обрабатывает записанное видео
+   * @param {Blob} videoBlob - Blob с видеоданными
    */
-  showRecordingControls() {
-    const inputControlsBottom = document.querySelector(
-      '.input-controls-bottom'
-    );
+  async processVideoRecording(videoBlob) {
+    try {
+      // Создаем URL для видео
+      const videoUrl = URL.createObjectURL(videoBlob);
 
-    if (this.recordingControls && inputControlsBottom) {
-      // Заменяем input-controls-bottom на recording-controls
-      inputControlsBottom.style.display = 'none';
-      this.recordingControls.style.display = 'flex';
-    }
+      // Получаем координаты пользователя
+      const coordinates = await this.getUserCoordinates();
 
-    if (this.micIcon) {
-      this.micIcon.style.display = 'none';
-    }
+      // Добавляем видео пост
+      this.postManager.addVideoPost(
+        videoUrl,
+        coordinates.latitude,
+        coordinates.longitude
+      );
 
-    if (this.cameraIcon) {
-      this.cameraIcon.style.display = 'none';
-    }
-
-    if (this.submitButton) {
-      this.submitButton.style.display = 'none';
+      // Обновляем отображение
+      this.renderPosts();
+    } catch (error) {
+      ToastNotificationsManager.showToastNotifications(error.message, 'error');
     }
   }
 
   /**
-   * Скрывает элементы управления записью
+   * Отображает посты
    */
-  hideRecordingControls() {
-    const inputControlsBottom = document.querySelector(
-      '.input-controls-bottom'
-    );
+  renderPosts() {
+    const posts = this.postManager.getAllPosts();
+    this.postView.render(posts);
+  }
 
-    if (this.recordingControls) {
-      this.recordingControls.style.display = 'none';
-    }
+  /**
+   * Показывает превью видео во время записи
+   */
+  showVideoPreview() {
+    // Получаем поток видео
+    const videoStream = this.videoRecorder.getVideoStream();
 
-    if (inputControlsBottom) {
-      inputControlsBottom.style.display = 'flex';
+    if (videoStream) {
+      this.domManager.showVideoPreview(videoStream);
     }
   }
 
@@ -231,43 +293,25 @@ export class TimelineApp {
    * Показывает иконки ввода
    */
   showInputIcons() {
-    this.micIcon.style.display = 'inline';
-    this.cameraIcon.style.display = 'inline';
-    this.submitButton.style.display = 'block';
+    const { micIcon, cameraIcon, submitButton } =
+      this.domManager.getInputControls();
+    this.domManager.showElementInline(micIcon);
+    this.domManager.showElementInline(cameraIcon);
+    this.domManager.showElement(submitButton);
   }
 
   /**
-   * Обрабатывает отправку нового поста
+   * Получает координаты пользователя, сначала пытаясь получить геолокацию,
+   * а при неудаче запрашивая ввод вручную
+   * @returns {Promise<{latitude: number, longitude: number}>} Объект с координатами
    */
-
-  async handlePostSubmit() {
-    const content = this.input.value.trim();
-    if (!content) return;
-
+  async getUserCoordinates() {
     try {
       // Пытаемся получить геолокацию пользователя
-      let coordinates;
-      try {
-        coordinates = await GeolocationService.getCurrentPosition();
-      } catch (error) {
-        // Если не удалось получить геолокацию, запрашиваем ввод вручную
-        coordinates = await this.requestManualCoordinates();
-      }
-
-      // Добавляем текстовый пост
-      this.postManager.addTextPost(
-        content,
-        coordinates.latitude,
-        coordinates.longitude
-      );
-
-      // Очищаем поле ввода
-      this.input.value = '';
-
-      // Обновляем отображение
-      this.renderPosts();
+      return await GeolocationService.getCurrentPosition();
     } catch (error) {
-      console.error('Error creating post:', error);
+      // Если не удалось получить геолокацию, запрашиваем ввод вручную
+      return await this.requestManualCoordinates();
     }
   }
 
@@ -285,13 +329,5 @@ export class TimelineApp {
       // Открываем модальное окно
       this.modalManager.open();
     });
-  }
-
-  /**
-   * Отображает посты
-   */
-  renderPosts() {
-    const posts = this.postManager.getAllPosts();
-    this.boardView.render(posts);
   }
 }

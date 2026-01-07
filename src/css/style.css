@@ -1,30 +1,47 @@
-* {
+/* Сброс стандартных отступов и настройка базовых параметров */
+*, *::before, *::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-body {
-  font-family: Arial, sans-serif;
-  background-color: #f5f5f5;
+/* Базовые настройки для тела документа */
+html {
+  font-size: 16px; /* Установка базового размера шрифта для масштабирования */
 }
 
+/* Базовые настройки для тела документа */
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f5f5f5;
+  line-height: 1.6;
+  color: #333;
+}
+
+/* Контейнер для основного содержимого */
 .container {
   max-width: 800px;
   margin: 0 auto;
   padding: 20px;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }
 
+/* Стили для заголовка */
 header {
   text-align: center;
   margin-bottom: 30px;
 }
 
 h1 {
-  color: #333;
-  font-size: 2.5em;
+  color: #2c3e50;
+  font-size: 2.5rem;
+  font-weight: 600;
+  margin-bottom: 10px;
 }
 
+/* Секция ввода поста */
 .input-section {
   margin-bottom: 30px;
 }
@@ -32,14 +49,22 @@ h1 {
 #post-input {
   width: 100%;
   padding: 15px;
-  font-size: 16px;
+  font-size: 1rem;
   border: 1px solid #ddd;
   border-radius: 8px;
   resize: vertical;
   min-height: 100px;
   margin-bottom: 10px;
+  transition: border-color 0.3s ease;
 }
 
+#post-input:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+/* Управление вводом */
 .input-controls {
   position: relative;
 }
@@ -48,27 +73,30 @@ h1 {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 44px; /* Фиксированная высота для выравнивания элементов */
+  height: 44px; 
 }
 
 .input-icons {
   display: flex;
   gap: 10px;
-  align-items: center; /* Выравнивание иконок по центру */
+  align-items: center;
 }
 
 .icon {
   cursor: pointer;
-  font-size: 1.5em;
+  font-size: 1.5rem;
   padding: 5px;
   border-radius: 50%;
-  transition: background-color 0.3s;
+  transition: background-color 0.3s ease;
+  color: #555;
 }
 
 .icon:hover {
   background-color: #f0f0f0;
+  color: #007bff;
 }
 
+/* Контролы записи */
 .recording-controls {
   display: flex;
   align-items: center;
@@ -77,21 +105,51 @@ h1 {
   margin-top: 10px;
 }
 
-.timer {
-  font-weight: bold;
-  font-size: 1.2em;
-  min-width: 60px;
-  text-align: center;
+/* Контейнер предварительного просмотра видео */
+.video-preview-container {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 10px;
+  border: 2px solid #007bff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  background-color: #000;
 }
 
+.video-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Таймер записи */
+.timer {
+  font-weight: bold;
+  font-size: 1.2rem;
+  min-width: 60px;
+  text-align: center;
+  color: #e74c3c;
+}
+
+/* Кнопки управления */
 .control-btn {
   padding: 10px 20px;
-  font-size: 16px;
+  font-size: 1rem;
   border: none;
   border-radius: 8px;
   cursor: pointer;
-  transition: background-color 0.3s;
+  transition: background-color 0.3s ease;
   width: 100px; /* Установка фиксированной ширины для одинакового размера кнопок */
+  font-weight: 500;
+}
+
+.control-btn:hover {
+  opacity: 0.9;
+}
+
+.control-btn:active {
+  transform: translateY(1px);
 }
 
 .round-btn {
@@ -105,7 +163,13 @@ h1 {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 0.3s;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+  color: #333;
+}
+
+.round-btn:hover {
+ background-color: #e0e0e0;
+  transform: scale(1.05);
 }
 
 .round-btn.confirm-btn {
@@ -126,29 +190,39 @@ h1 {
   background-color: #c82333;
 }
 
+/* Кнопка отправки поста */
 #post-submit {
   background-color: #007bff;
   color: white;
   border: none;
   padding: 12px 24px;
-  font-size: 16px;
+  font-size: 1rem;
   border-radius: 8px;
   cursor: pointer;
-  transition: background-color 0.3s;
+  transition: background-color 0.3s ease, transform 0.2s ease;
   display: block;
   margin: 0;
   align-self: flex-start; /* Выравнивание кнопки по левому краю */
+  font-weight: 500;
 }
 
 #post-submit:hover {
   background-color: #0056b3;
+  transform: translateY(-2px);
 }
 
+#post-submit:active {
+  transform: translateY(0);
+}
+
+/* Стили для таймлайна */
 .timeline {
   display: flex;
-  flex-direction: column-reverse; /* Новые посты сверху */
+  flex-direction: column;
+  gap: 15px;
 }
 
+/* Стили для поста */
 .post {
   background-color: white;
   border: 1px solid #ddd;
@@ -156,6 +230,12 @@ h1 {
   padding: 20px;
   margin-bottom: 15px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.post:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 
 .post-header {
@@ -168,12 +248,14 @@ h1 {
 }
 
 .post-type {
-  font-size: 1.2em;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #007bff;
 }
 
 .post-time {
   color: #666;
-  font-size: 0.9em;
+  font-size: 0.9rem;
 }
 
 .post-content {
@@ -187,13 +269,14 @@ h1 {
 
 .post-location {
   color: #888;
-  font-size: 0.9em;
+  font-size: 0.9rem;
   font-style: italic;
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
-/* Стили для аудио и видео элементов */
-audio,
-video {
+audio {
   margin-top: 10px;
 }
 
@@ -209,22 +292,36 @@ video {
   background-color: rgba(0, 0, 0, 0.5);
   align-items: center;
   justify-content: center;
+  backdrop-filter: blur(3px); /* Эффект размытия фона */
 }
 
 .modal-content {
   background-color: white;
   padding: 30px;
   border-radius: 10px;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.3);
   width: 90%;
   max-width: 500px;
   position: relative;
+  animation: modalFadeIn 0.3s ease-out;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .modal-content p {
   margin: 10px 0;
-  line-height: 1.5;
+  line-height: 1.6;
   color: #333;
+  font-size: 1rem;
 }
 
 .close-btn {
@@ -236,6 +333,7 @@ video {
   color: #aaa;
   cursor: pointer;
   line-height: 1;
+  transition: color 0.3s ease;
 }
 
 .close-btn:hover {
@@ -245,18 +343,29 @@ video {
 #coordinates-input {
   width: 100%;
   padding: 12px;
-  font-size: 16px;
+  font-size: 1rem;
   border: 1px solid #ddd;
   border-radius: 8px;
   margin-bottom: 10px;
   box-sizing: border-box;
+  transition: border-color 0.3s ease;
+}
+
+#coordinates-input:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
 }
 
 .error-message {
   color: #d9534f;
-  font-size: 0.9em;
+  font-size: 0.9rem;
   margin: 10px 0;
   display: none;
+  padding: 8px;
+  background-color: #f8d7da;
+  border-radius: 4px;
+  border-left: 4px solid #d9534f;
 }
 
 #coordinates-submit {
@@ -264,15 +373,22 @@ video {
   color: white;
   border: none;
   padding: 12px 24px;
-  font-size: 16px;
+  font-size: 1rem;
   border-radius: 8px;
   cursor: pointer;
-  transition: background-color 0.3s;
+  transition: background-color 0.3s ease, transform 0.2s ease;
   margin-top: 10px;
+  font-weight: 500;
+  width: 100%;
 }
 
 #coordinates-submit:hover {
   background-color: #218838;
+  transform: translateY(-2px);
+}
+
+#coordinates-submit:active {
+  transform: translateY(0);
 }
 
 /* Стили для всплывающих уведомлений (toast notifications) */
@@ -283,7 +399,7 @@ video {
   padding: 15px 20px;
   border-radius: 8px;
   color: white;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 500;
   z-index: 10000;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
@@ -291,6 +407,14 @@ video {
   max-width: 500px;
   word-wrap: break-word;
   animation: slideInRight 0.3s ease-out;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.toast-notification .toast-icon {
+  font-size: 1.5rem;
+  font-weight: bold;
 }
 
 .toast-notification.toast-info {
@@ -324,5 +448,60 @@ video {
   to {
     transform: translateX(100%);
     opacity: 0;
+  }
+}
+
+/* Адаптивные стили */
+@media (max-width: 768px) {
+  .container {
+    padding: 15px;
+  }
+  
+  h1 {
+    font-size: 2rem;
+  }
+  
+  .input-controls-bottom {
+    flex-direction: column;
+    gap: 10px;
+    align-items: stretch;
+    height: auto;
+  }
+  
+  .input-icons {
+    justify-content: center;
+  }
+  
+  .post {
+    padding: 15px;
+  }
+  
+  .toast-notification {
+    min-width: 250px;
+    right: 10px;
+    left: 10px;
+    max-width: calc(100% - 20px);
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-content {
+    width: 95%;
+    padding: 20px;
+  }
+  
+  h1 {
+    font-size: 1.8rem;
+  }
+  
+  .control-btn,
+  #post-submit,
+  #coordinates-submit {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+  
+  .recording-controls {
+    flex-direction: column;
   }
 }

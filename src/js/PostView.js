@@ -1,10 +1,9 @@
 /**
  * Класс для отображения ленты постов
  */
-export class BoardView {
+export class PostView {
   /**
-   * Создает новый экземпляр BoardView
-   * @param {HTMLElement} container - HTML элемент, в котором будет отображаться лента
+   * Создает новый экземпляр PostView
    */
   constructor() {
     this.container = document.getElementById('timeline');
@@ -89,7 +88,7 @@ export class BoardView {
   getPostTypeIcon(type) {
     switch (type) {
     case 'text':
-      return '📝';
+      return '📄';
     case 'audio':
       return '🎵';
     case 'video':
@@ -99,3 +98,4 @@ export class BoardView {
     }
   }
 }
+
